@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  /* Colors */
+  --color-bg:           #111113;
+  --color-bg-alt:       #18181b;
+  --color-border:       #27272a;
+  --color-text:         #f4f4f5;
+  --color-text-muted:   #a1a1aa;
+  --color-surface:      #1c1c1f;
+  --color-invert-bg:    #f4f4f5;
+  --color-invert-text:  #111113;
+
+  /* Typography */
+  --font-sans:    'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+
+  /* Radius – 7px base theme */
+  --radius-none: 0px;
+  --radius-sm:   4px;
+  --radius:      7px;
+  --radius-md:   7px;
+  --radius-lg:   10px;
+  --radius-xl:   14px;
+  --radius-2xl:  20px;
+  --radius-full: 9999px;
+}
+
+/* ── Base Styles ── */
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Apply 7px border-radius to interactive elements and anything with borders */
+  button,
+  input,
+  textarea,
+  select,
+  a,
+  [role="button"],
+  [class*="border"] {
+    border-radius: 7px;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    scrollbar-width: none; /* Firefox */
+    color-scheme: dark;
+  }
+
+  html::-webkit-scrollbar {
+    display: none; /* Chrome / Safari / Edge */
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+}

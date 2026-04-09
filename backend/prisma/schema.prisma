@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  password_hash String
+  role          String   @default("user")
+  is_suspended  Boolean  @default(false)
+  created_at    DateTime @default(now())
+
+  profile         Profile?
+  portfolioItems  PortfolioItem[]
+  projectsOwned   Project[]
+  projectMembers  ProjectMember[]
+  tasksAssigned   Task[]             @relation("TaskAssignedTo")
+  tasksCreated    Task[]             @relation("TaskCreatedBy")
+  eventsCreated   Event[]
+  registrations   Registration[]
+  notifications   Notification[]
+  recommendations AIRecommendation[]
+  assets          Asset[]
+}
+
+model Profile {
+  id               String   @id @default(cuid())
+  user_id          String   @unique
+  user             User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  username         String   @unique
+  display_name     String
+  bio              String   @default("")
+  skills           String   @default("[]")
+  experience_level String   @default("beginner")
+  social_links     String   @default("{}")
+  avatar_url       String   @default("")
+  visibility       String   @default("public")
+  updated_at       DateTime @default(now())
+}
+
+model PortfolioItem {
+  id          String   @id @default(cuid())
+  user_id     String
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  title       String
+  description String   @default("")
+  category    String
+  tags        String   @default("[]")
+  images      String   @default("[]")
+  visibility  String   @default("public")
+  created_at  DateTime @default(now())
+  updated_at  DateTime @default(now())
+}
+
+model Project {
+  id              String    @id @default(cuid())
+  owner_id        String
+  owner           User      @relation(fields: [owner_id], references: [id], onDelete: Cascade)
+  title           String
+  description     String    @default("")
+  deadline        DateTime?
+  target_event_id String?
+  visibility      String    @default("private")
+  cover_image     String    @default("")
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @default(now())
+
+  members ProjectMember[]
+  tasks   Task[]
+}
+
+model ProjectMember {
+  id         String   @id @default(cuid())
+  project_id String
+  project    Project  @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  user_id    String
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  role       String   @default("member")
+  joined_at  DateTime @default(now())
+
+  @@unique([project_id, user_id])
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  project_id  String
+  project     Project   @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  title       String
+  description String    @default("")
+  status      String    @default("todo")
+  due_date    DateTime?
+  assigned_to String?
+  assignee    User?     @relation("TaskAssignedTo", fields: [assigned_to], references: [id], onDelete: SetNull)
+  created_by  String
+  creator     User      @relation("TaskCreatedBy", fields: [created_by], references: [id], onDelete: Cascade)
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @default(now())
+}
+
+model Event {
+  id                    String   @id @default(cuid())
+  created_by            String
+  creator               User     @relation(fields: [created_by], references: [id], onDelete: Cascade)
+  title                 String
+  description           String   @default("")
+  location              String   @default("")
+  cover_image           String   @default("")
+  event_datetime        DateTime
+  registration_deadline DateTime
+  created_at            DateTime @default(now())
+
+  registrations Registration[]
+}
+
+model Registration {
+  id         String   @id @default(cuid())
+  event_id   String
+  event      Event    @relation(fields: [event_id], references: [id], onDelete: Cascade)
+  user_id    String
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  status     String   @default("registered")
+  created_at DateTime @default(now())
+
+  @@unique([event_id, user_id])
+}
+
+model Notification {
+  id           String    @id @default(cuid())
+  user_id      String
+  user         User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  type         String
+  payload      String    @default("{}")
+  reference_id String?
+  read_at      DateTime?
+  created_at   DateTime  @default(now())
+}
+
+model AIRecommendation {
+  id              String   @id @default(cuid())
+  user_id         String
+  user            User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  input_text      String
+  input_image_url String?
+  output          String   @default("[]")
+  created_at      DateTime @default(now())
+}
+
+model Asset {
+  id            String   @id @default(cuid())
+  owner_id      String?
+  owner         User?    @relation(fields: [owner_id], references: [id], onDelete: SetNull)
+  kind          String
+  url           String
+  original_name String?
+  size          Int?
+  mime          String?
+  created_at    DateTime @default(now())
+}
