@@ -1,5 +1,6 @@
 const asyncHandler = require('../middleware/asyncHandler');
 const prisma = require('../lib/prisma');
+const { tryAwardAchievements } = require('../services/achievementService');
 
 async function getMembership(projectId, userId) {
   return prisma.projectMember.findUnique({
@@ -56,6 +57,9 @@ exports.create = asyncHandler(async (req, res) => {
   if (!membership) {
     return res.status(403).json({ success: false, message: 'Forbidden: not a project member' });
   }
+  if (membership.role === 'viewer') {
+    return res.status(403).json({ success: false, message: 'Forbidden: viewers cannot create tasks' });
+  }
 
   const { title, description, status, due_date, assigned_to } = req.body;
 
@@ -81,6 +85,7 @@ exports.create = asyncHandler(async (req, res) => {
       },
     });
   }
+  await tryAwardAchievements(req.user.id);
 
   const { id, ...rest } = task;
   res.status(201).json({ success: true, data: { _id: id, ...rest } });
@@ -97,12 +102,14 @@ exports.update = asyncHandler(async (req, res) => {
     return res.status(404).json({ success: false, message: 'Parent project not found' });
   }
 
-  const isAssignee = task.assigned_to && task.assigned_to === req.user.id;
   const isOwner = project.owner_id === req.user.id;
   const membership = await getMembership(task.project_id, req.user.id);
 
-  if (!isAssignee && !isOwner && !membership) {
-    return res.status(403).json({ success: false, message: 'Forbidden: only the assignee or project owner can update' });
+  if (!isOwner && !membership) {
+    return res.status(403).json({ success: false, message: 'Forbidden: not a project member' });
+  }
+  if (!isOwner && membership && membership.role === 'viewer') {
+    return res.status(403).json({ success: false, message: 'Forbidden: viewers cannot update tasks' });
   }
 
   const previousAssignee = task.assigned_to;
@@ -134,6 +141,10 @@ exports.update = asyncHandler(async (req, res) => {
         reference_id: updated.id,
       },
     });
+  }
+  await tryAwardAchievements(req.user.id);
+  if (updated.assigned_to) {
+    await tryAwardAchievements(updated.assigned_to);
   }
 
   const { id, ...rest } = updated;

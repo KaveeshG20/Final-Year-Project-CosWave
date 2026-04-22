@@ -29,7 +29,7 @@ export default function EditProjectSection() {
   const { id } = useParams<{ id: string }>();
   const { project, loading: projectLoading } = useProject(id);
   const user = useAuthStore((s) => s.user);
-  const { update } = useProjectCRUD(user?._id);
+  const { update } = useProjectCRUD();
   const { events } = useEvents();
   const { addToast } = useUIStore();
   const navigate = useNavigate();
@@ -45,7 +45,7 @@ export default function EditProjectSection() {
       reset({
         title: project.title,
         description: project.description,
-        deadline: project.deadline.split('T')[0],
+        deadline: project.deadline?.split('T')[0] ?? '',
         visibility: project.visibility,
         target_event_id: project.target_event_id || '',
       });

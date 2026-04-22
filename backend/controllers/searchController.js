@@ -2,7 +2,7 @@ const asyncHandler = require('../middleware/asyncHandler');
 const prisma = require('../lib/prisma');
 
 const search = asyncHandler(async (req, res) => {
-  const { q, type = 'all' } = req.query;
+  const { q, type = 'all', category, tag } = req.query;
 
   if (!q || !q.trim()) {
     return res.status(400).json({ success: false, message: 'Search query (q) is required' });
@@ -35,15 +35,17 @@ const search = asyncHandler(async (req, res) => {
   }
 
   if (type === 'portfolio' || type === 'all') {
-    const items = await prisma.portfolioItem.findMany({
-      where: {
-        visibility: 'public',
-        OR: [
-          { title: { contains: searchTerm } },
-          { tags: { contains: searchTerm } },
-        ],
-      },
-    });
+    const portfolioWhere = {
+      visibility: 'public',
+      OR: [
+        { title: { contains: searchTerm } },
+        { tags: { contains: searchTerm } },
+      ],
+    };
+    if (category) portfolioWhere.category = category;
+    if (tag) portfolioWhere.tags = { contains: tag };
+
+    const items = await prisma.portfolioItem.findMany({ where: portfolioWhere });
 
     for (const item of items) {
       let images = [];

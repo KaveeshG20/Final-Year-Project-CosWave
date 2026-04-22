@@ -1,18 +1,30 @@
 const asyncHandler = require('../middleware/asyncHandler');
 const prisma = require('../lib/prisma');
+const { tryAwardAchievements } = require('../services/achievementService');
 
 exports.getAll = asyncHandler(async (req, res) => {
   const userId = req.user.id;
 
   const memberships = await prisma.projectMember.findMany({
     where: { user_id: userId },
-    select: { project_id: true },
+    select: { project_id: true, role: true },
   });
-  const projectIds = memberships.map((m) => m.project_id);
+  const membershipMap = {};
+  memberships.forEach((m) => { membershipMap[m.project_id] = m.role; });
+  const memberProjectIds = Object.keys(membershipMap);
 
+  // My projects + all public projects (union, deduped by Prisma OR clause)
   const projects = await prisma.project.findMany({
-    where: { id: { in: projectIds } },
+    where: {
+      OR: [
+        { id: { in: memberProjectIds } },
+        { visibility: 'public' },
+      ],
+    },
+    orderBy: { created_at: 'desc' },
   });
+
+  const allProjectIds = projects.map((p) => p.id);
 
   const ownerIds = [...new Set(projects.map((p) => p.owner_id))];
   const ownerProfiles = await prisma.profile.findMany({
@@ -24,21 +36,21 @@ exports.getAll = asyncHandler(async (req, res) => {
 
   const memberCounts = await prisma.projectMember.groupBy({
     by: ['project_id'],
-    where: { project_id: { in: projectIds } },
-    _count: true,
+    where: { project_id: { in: allProjectIds } },
+    _count: { _all: true },
   });
   const memberCountMap = {};
-  memberCounts.forEach((m) => { memberCountMap[m.project_id] = m._count; });
+  memberCounts.forEach((m) => { memberCountMap[m.project_id] = m._count._all; });
 
   const taskStats = await prisma.task.groupBy({
     by: ['project_id', 'status'],
-    where: { project_id: { in: projectIds } },
-    _count: true,
+    where: { project_id: { in: allProjectIds } },
+    _count: { _all: true },
   });
   const taskStatsMap = {};
   taskStats.forEach((t) => {
     if (!taskStatsMap[t.project_id]) taskStatsMap[t.project_id] = { todo: 0, in_progress: 0, done: 0 };
-    taskStatsMap[t.project_id][t.status] = t._count;
+    taskStatsMap[t.project_id][t.status] = t._count._all;
   });
 
   const data = projects.map((p) => {
@@ -50,6 +62,8 @@ exports.getAll = asyncHandler(async (req, res) => {
       ...rest,
       owner_name: ownerMap[p.owner_id] || 'Unknown',
       member_count: memberCountMap[id] || 0,
+      is_member: !!membershipMap[id],
+      my_role: membershipMap[id] || null,
       task_stats: { ...s, total, progress: total > 0 ? Math.round((s.done / total) * 100) : 0 },
     };
   });
@@ -66,7 +80,9 @@ exports.getById = asyncHandler(async (req, res) => {
   const membership = await prisma.projectMember.findUnique({
     where: { project_id_user_id: { project_id: project.id, user_id: req.user.id } },
   });
-  if (!membership && req.user.role !== 'admin') {
+
+  const canAccess = !!membership || req.user.role === 'admin' || project.visibility === 'public';
+  if (!canAccess) {
     return res.status(403).json({ success: false, message: 'Forbidden: not a project member' });
   }
 
@@ -80,10 +96,10 @@ exports.getById = asyncHandler(async (req, res) => {
   const statsAgg = await prisma.task.groupBy({
     by: ['status'],
     where: { project_id: project.id },
-    _count: true,
+    _count: { _all: true },
   });
   const task_stats = { todo: 0, in_progress: 0, done: 0 };
-  statsAgg.forEach((s) => { task_stats[s.status] = s._count; });
+  statsAgg.forEach((s) => { task_stats[s.status] = s._count._all; });
   const total = task_stats.todo + task_stats.in_progress + task_stats.done;
   task_stats.total = total;
   task_stats.progress = total > 0 ? Math.round((task_stats.done / total) * 100) : 0;
@@ -98,23 +114,26 @@ exports.getById = asyncHandler(async (req, res) => {
 exports.create = asyncHandler(async (req, res) => {
   const { title, description, deadline, target_event_id, visibility, cover_image } = req.body;
 
-  const project = await prisma.project.create({
-    data: {
-      owner_id: req.user.id,
-      title,
-      description,
-      deadline: deadline ? new Date(deadline) : null,
-      target_event_id,
-      visibility,
-      cover_image,
-    },
-  });
-
-  await prisma.projectMember.create({
-    data: { project_id: project.id, user_id: req.user.id, role: 'owner' },
+  const project = await prisma.$transaction(async (tx) => {
+    const created = await tx.project.create({
+      data: {
+        owner_id: req.user.id,
+        title,
+        description,
+        deadline: deadline ? new Date(deadline) : null,
+        target_event_id,
+        visibility,
+        cover_image,
+      },
+    });
+    await tx.projectMember.create({
+      data: { project_id: created.id, user_id: req.user.id, role: 'owner' },
+    });
+    return created;
   });
 
   const { id, ...rest } = project;
+  await tryAwardAchievements(req.user.id);
   res.status(201).json({ success: true, data: { _id: id, ...rest } });
 });
 
@@ -169,7 +188,9 @@ exports.getMembers = asyncHandler(async (req, res) => {
   const membership = await prisma.projectMember.findUnique({
     where: { project_id_user_id: { project_id: projectId, user_id: req.user.id } },
   });
-  if (!membership && req.user.role !== 'admin') {
+
+  const canAccess = !!membership || req.user.role === 'admin' || project.visibility === 'public';
+  if (!canAccess) {
     return res.status(403).json({ success: false, message: 'Forbidden: not a project member' });
   }
 

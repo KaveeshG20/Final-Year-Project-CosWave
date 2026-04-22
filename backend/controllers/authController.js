@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const prisma = require('../lib/prisma');
+const { tryAwardAchievements } = require('../services/achievementService');
 
 const slugify = (name) =>
   name.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
@@ -50,6 +51,7 @@ const register = async (req, res) => {
   await prisma.profile.create({
     data: { user_id: user.id, username, display_name, avatar_url: '' },
   });
+  await tryAwardAchievements(user.id);
 
   const token = signToken(user);
 

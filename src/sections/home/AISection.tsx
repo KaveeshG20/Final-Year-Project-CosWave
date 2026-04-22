@@ -32,7 +32,7 @@ const AI_CAPABILITIES = [
 export default function AISection() {
   return (
     <section className="relative w-full min-h-screen overflow-hidden bg-black">
-      {/* ── Video Layer — Contained with larger margins, seamlessly blended ── */}
+      {/* ── Video Layer - Contained with larger margins, seamlessly blended ── */}
       <div className="absolute inset-12 sm:inset-16 lg:inset-20">
         {/* Video Element */}
         <video
@@ -47,7 +47,7 @@ export default function AISection() {
         </video>
 
         {/* Seamless Edge Blend Overlays */}
-        {/* Radial vignette from center — lighter in middle */}
+        {/* Radial vignette from center - lighter in middle */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -55,7 +55,7 @@ export default function AISection() {
           }}
         />
 
-        {/* Top fade — lighter */}
+        {/* Top fade - lighter */}
         <div
           className="absolute inset-x-0 top-0 h-1/4 pointer-events-none"
           style={{
@@ -63,7 +63,7 @@ export default function AISection() {
           }}
         />
 
-        {/* Bottom fade — lighter */}
+        {/* Bottom fade - lighter */}
         <div
           className="absolute inset-x-0 bottom-0 h-2/5 pointer-events-none"
           style={{
@@ -71,7 +71,7 @@ export default function AISection() {
           }}
         />
 
-        {/* Left fade — lighter */}
+        {/* Left fade - lighter */}
         <div
           className="absolute inset-y-0 left-0 w-1/4 pointer-events-none"
           style={{
@@ -79,7 +79,7 @@ export default function AISection() {
           }}
         />
 
-        {/* Right fade — lighter */}
+        {/* Right fade - lighter */}
         <div
           className="absolute inset-y-0 right-0 w-1/4 pointer-events-none"
           style={{

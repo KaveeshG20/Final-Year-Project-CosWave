@@ -47,7 +47,7 @@ export default function PortfolioPreviewSection() {
       {/* ── Main Grid ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
 
-        {/* Hero — large left */}
+        {/* Hero - large left */}
         <Link
           to={`/portfolio/${hero._id}`}
           className="group relative overflow-hidden bg-surface lg:col-span-7 rounded-lg"
@@ -107,7 +107,7 @@ export default function PortfolioPreviewSection() {
               ))}
             </div>
 
-            {/* Hover CTA — matches Features "Explore" reveal */}
+            {/* Hover CTA - matches Features "Explore" reveal */}
             <div
               className="flex items-center gap-2.5 text-white/70 pt-5 border-t border-white/10 mt-5 transition-all duration-500"
               style={{
@@ -137,7 +137,7 @@ export default function PortfolioPreviewSection() {
           />
         </Link>
 
-        {/* Tall portrait — right */}
+        {/* Tall portrait - right */}
         <Link
           to={`/portfolio/${tall._id}`}
           className="group relative overflow-hidden bg-surface lg:col-span-5 rounded-lg"
@@ -188,7 +188,7 @@ export default function PortfolioPreviewSection() {
           />
         </Link>
 
-        {/* Bottom row — 3 cards */}
+        {/* Bottom row - 3 cards */}
         {row.map((item, i) => (
           <Link
             key={item._id}

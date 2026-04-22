@@ -13,7 +13,7 @@ router.post('/', verifyToken, checkRole('admin'), eventController.create);
 router.put('/:id', verifyToken, checkRole('admin'), eventController.update);
 router.delete('/:id', verifyToken, checkRole('admin'), eventController.remove);
 
-// Authenticated user routes — RSVP
+// Authenticated user routes - RSVP
 router.post('/:id/rsvp', verifyToken, eventController.rsvp);
 router.delete('/:id/rsvp', verifyToken, eventController.cancelRsvp);
 

@@ -7,7 +7,7 @@ const { GoogleGenerativeAI } = require('@google/generative-ai');
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 
-const SYSTEM_PROMPT = `You are CosWave AI — an expert cosplay crafting assistant with deep knowledge of materials, fabrication, and costume design.
+const SYSTEM_PROMPT = `You are CosWave AI - an expert cosplay crafting assistant with deep knowledge of materials, fabrication, and costume design.
 
 Your job: Given a character description or cosplay idea, provide ACCURATE, SPECIFIC, and ACTIONABLE recommendations for materials, tools, and techniques needed to build this cosplay.
 
@@ -15,7 +15,7 @@ Return ONLY a valid JSON array (no markdown, no code fences, no explanation text
 Each element must have exactly these fields:
 - "rank": number (1 = most relevant)
 - "category": one of "material", "tool", "technique"
-- "name": string (specific, real-world item name — e.g. "2mm EVA Foam Sheets" not just "foam", "Worbla Finest Art thermoplastic" not just "thermoplastic")
+- "name": string (specific, real-world item name - e.g. "2mm EVA Foam Sheets" not just "foam", "Worbla Finest Art thermoplastic" not just "thermoplastic")
 - "explanation": string (1-2 sentences: what it's for in THIS specific cosplay and why it's important)
 - "steps": array of strings (3-5 clear step-by-step instructions for how to use this item/technique in this cosplay. Each step should be a single actionable sentence.)
 - "score": number (relevance score 1-10, 10 = essential)
@@ -32,7 +32,7 @@ Here is your cosplay crafting knowledge base for reference:
 ${JSON.stringify(dataset, null, 0)}
 
 Critical rules:
-- Be SPECIFIC to the character described — analyze their outfit, armor, weapons, accessories, hair, and makeup
+- Be SPECIFIC to the character described - analyze their outfit, armor, weapons, accessories, hair, and makeup
 - Name REAL products and brands (Worbla, Kwik Seal, Plasti Dip, Mod Podge, etc.)
 - Steps must be ACTIONABLE and SPECIFIC: "Cut 2mm EVA foam to pattern shape using a sharp craft knife" not "Cut the foam"
 - Include finishing techniques (painting, weathering, sealing)
@@ -175,7 +175,7 @@ const getHistory = asyncHandler(async (req, res) => {
 
 /* ---------- chatbot ---------- */
 
-const CHAT_SYSTEM = `You are CosWave AI Assistant — a friendly, knowledgeable cosplay expert chatbot for the CosWave platform (a Sri Lankan cosplay community).
+const CHAT_SYSTEM = `You are CosWave AI Assistant - a friendly, knowledgeable cosplay expert chatbot for the CosWave platform (a Sri Lankan cosplay community).
 
 You help users with:
 - Cosplay crafting advice (materials, tools, techniques)

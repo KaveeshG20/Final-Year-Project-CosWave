@@ -163,7 +163,7 @@ const getRegistrations = asyncHandler(async (req, res) => {
 
 const updateRegistrationStatus = asyncHandler(async (req, res) => {
   const { status } = req.body;
-  if (!['registered', 'cancelled', 'pending'].includes(status)) {
+  if (!['registered', 'cancelled'].includes(status)) {
     return res.status(400).json({ success: false, message: 'Invalid status' });
   }
 
@@ -180,4 +180,50 @@ const updateRegistrationStatus = asyncHandler(async (req, res) => {
   res.status(200).json({ success: true, data: { _id: updated.id, status: updated.status } });
 });
 
-module.exports = { getStats, getUsers, suspendUser, unsuspendUser, deleteUser, getContent, deleteContent, getRegistrations, updateRegistrationStatus };
+const getAnalytics = asyncHandler(async (req, res) => {
+  const portfolioByCategory = await prisma.portfolioItem.groupBy({
+    by: ['category'],
+    _count: { _all: true },
+  });
+
+  const regByEvent = await prisma.registration.groupBy({
+    by: ['event_id'],
+    where: { status: 'registered' },
+    _count: { _all: true },
+    orderBy: { _count: { event_id: 'desc' } },
+    take: 6,
+  });
+
+  const eventIds = regByEvent.map((r) => r.event_id);
+  const events = await prisma.event.findMany({
+    where: { id: { in: eventIds } },
+    select: { id: true, title: true },
+  });
+  const eventMap = {};
+  events.forEach((e) => { eventMap[e.id] = e.title; });
+
+  const usersByMonth = await prisma.$queryRaw`
+    SELECT strftime('%Y-%m', created_at) as month, COUNT(*) as count
+    FROM "User"
+    WHERE created_at >= date('now', '-6 months')
+    GROUP BY month
+    ORDER BY month ASC
+  `;
+
+  res.status(200).json({
+    success: true,
+    data: {
+      portfolioByCategory: portfolioByCategory.map((c) => ({
+        category: c.category,
+        count: c._count._all,
+      })),
+      registrationsByEvent: regByEvent.map((r) => ({
+        event_title: (eventMap[r.event_id] || 'Unknown').substring(0, 20),
+        count: r._count._all,
+      })),
+      usersByMonth: usersByMonth.map((r) => ({ month: String(r.month), count: Number(r.count) })),
+    },
+  });
+});
+
+module.exports = { getStats, getUsers, suspendUser, unsuspendUser, deleteUser, getContent, deleteContent, getRegistrations, updateRegistrationStatus, getAnalytics };

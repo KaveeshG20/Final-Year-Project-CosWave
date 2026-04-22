@@ -15,6 +15,7 @@ const aiRoutes          = require('./routes/aiRoutes');
 const searchRoutes      = require('./routes/searchRoutes');
 const assetRoutes       = require('./routes/assetRoutes');
 const adminRoutes       = require('./routes/adminRoutes');
+const achievementRoutes = require('./routes/achievementRoutes');
 
 // Cron jobs
 require('./jobs/notificationCron');
@@ -42,6 +43,7 @@ app.use('/api/ai',            aiRoutes);
 app.use('/api/search',        searchRoutes);
 app.use('/api/assets',        assetRoutes);
 app.use('/api/admin',         adminRoutes);
+app.use('/api/achievements',  achievementRoutes);
 
 // Global error handler
 app.use(errorHandler);

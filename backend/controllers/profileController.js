@@ -1,5 +1,7 @@
+const jwt = require('jsonwebtoken');
 const prisma = require('../lib/prisma');
 const { parseJson } = require('../lib/helpers');
+const { tryAwardAchievements } = require('../services/achievementService');
 
 const PROFILE_JSON = ['skills', 'social_links'];
 
@@ -27,6 +29,18 @@ const getByUsername = async (req, res) => {
 
   if (!profile) {
     return res.status(404).json({ success: false, message: 'Profile not found' });
+  }
+
+  if (profile.visibility === 'private') {
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+    let requesterId = null;
+    if (token) {
+      try { requesterId = jwt.verify(token, process.env.JWT_SECRET).id; } catch {}
+    }
+    if (profile.user_id !== requesterId) {
+      return res.status(404).json({ success: false, message: 'Profile not found' });
+    }
   }
 
   res.status(200).json({ success: true, data: formatProfile(profile) });
@@ -66,6 +80,7 @@ const updateProfile = async (req, res) => {
     where: { user_id: req.user.id },
     data: updateData,
   });
+  await tryAwardAchievements(req.user.id);
 
   res.status(200).json({ success: true, data: formatProfile({ ...updated, user: null }) });
 };
@@ -86,6 +101,7 @@ const uploadAvatar = async (req, res) => {
     where: { user_id: req.user.id },
     data: { avatar_url, updated_at: new Date() },
   });
+  await tryAwardAchievements(req.user.id);
 
   res.status(200).json({ success: true, data: { avatar_url } });
 };

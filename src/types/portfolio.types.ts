@@ -15,6 +15,8 @@ export interface PortfolioItem {
   author_name?: string;
   author_avatar?: string;
   author_username?: string;
+  like_count?: number;
+  is_liked?: boolean;
 }
 
 export interface PortfolioCreatePayload {

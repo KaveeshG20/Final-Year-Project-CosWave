@@ -13,6 +13,7 @@ router.get('/content', verifyToken, checkRole('admin'), adminController.getConte
 router.delete('/content/:id', verifyToken, checkRole('admin'), adminController.deleteContent);
 router.get('/registrations', verifyToken, checkRole('admin'), adminController.getRegistrations);
 router.put('/registrations/:id', verifyToken, checkRole('admin'), adminController.updateRegistrationStatus);
+router.get('/analytics', verifyToken, checkRole('admin'), adminController.getAnalytics);
 
 module.exports = router;
 

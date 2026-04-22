@@ -5,7 +5,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useProjectCRUD } from '../../hooks/useProjects';
 import { useEvents } from '../../hooks/useEvents';
-import { useAuthStore } from '../../store/authStore';
 import { useUIStore } from '../../store/uiStore';
 import Input from '../../components/ui/Input';
 import Textarea from '../../components/ui/Textarea';
@@ -25,8 +24,7 @@ const projectSchema = z.object({
 type ProjectForm = z.infer<typeof projectSchema>;
 
 export default function NewProjectSection() {
-  const user = useAuthStore((s) => s.user);
-  const { create } = useProjectCRUD(user?._id);
+  const { create } = useProjectCRUD();
   const { events } = useEvents();
   const { addToast } = useUIStore();
   const navigate = useNavigate();

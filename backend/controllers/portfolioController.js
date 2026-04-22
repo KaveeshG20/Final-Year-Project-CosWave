@@ -1,5 +1,7 @@
+const jwt = require('jsonwebtoken');
 const prisma = require('../lib/prisma');
 const { parseJson } = require('../lib/helpers');
+const { tryAwardAchievements } = require('../services/achievementService');
 
 const PORTFOLIO_JSON = ['tags', 'images'];
 
@@ -8,6 +10,13 @@ function formatItem(item) {
   const parsed = parseJson(item, PORTFOLIO_JSON);
   const { id, user, ...rest } = parsed;
   return { _id: id, ...rest };
+}
+
+function getRequesterId(req) {
+  const authHeader = req.headers['authorization'];
+  const token = authHeader && authHeader.split(' ')[1];
+  if (!token) return null;
+  try { return jwt.verify(token, process.env.JWT_SECRET).id; } catch { return null; }
 }
 
 const getAll = async (req, res) => {
@@ -37,16 +46,33 @@ const getAll = async (req, res) => {
   });
   const profileMap = {};
   for (const p of profiles) {
-    profileMap[p.user_id] = {
-      author_name: p.display_name,
-      author_avatar: p.avatar_url,
-      author_username: p.username,
-    };
+    profileMap[p.user_id] = { author_name: p.display_name, author_avatar: p.avatar_url, author_username: p.username };
+  }
+
+  const itemIds = items.map((i) => i.id);
+  const likeCounts = await prisma.like.groupBy({
+    by: ['portfolio_item_id'],
+    where: { portfolio_item_id: { in: itemIds } },
+    _count: true,
+  });
+  const likeCountMap = {};
+  likeCounts.forEach((l) => { likeCountMap[l.portfolio_item_id] = l._count; });
+
+  const requesterId = getRequesterId(req);
+  let likedSet = new Set();
+  if (requesterId) {
+    const userLikes = await prisma.like.findMany({
+      where: { user_id: requesterId, portfolio_item_id: { in: itemIds } },
+      select: { portfolio_item_id: true },
+    });
+    likedSet = new Set(userLikes.map((l) => l.portfolio_item_id));
   }
 
   const data = items.map((item) => ({
     ...formatItem(item),
     ...(profileMap[item.user_id] || {}),
+    like_count: likeCountMap[item.id] || 0,
+    is_liked: likedSet.has(item.id),
   }));
 
   res.status(200).json({ success: true, data: { items: data, total: data.length } });
@@ -59,16 +85,36 @@ const getById = async (req, res) => {
     return res.status(404).json({ success: false, message: 'Portfolio item not found' });
   }
 
+  if (item.visibility === 'private') {
+    const requesterId = getRequesterId(req);
+    if (item.user_id !== requesterId) {
+      return res.status(404).json({ success: false, message: 'Portfolio item not found' });
+    }
+  }
+
   const profile = await prisma.profile.findUnique({
     where: { user_id: item.user_id },
     select: { display_name: true, avatar_url: true, username: true },
   });
+
+  const like_count = await prisma.like.count({ where: { portfolio_item_id: item.id } });
+
+  const requesterId = getRequesterId(req);
+  let is_liked = false;
+  if (requesterId) {
+    const existing = await prisma.like.findUnique({
+      where: { user_id_portfolio_item_id: { user_id: requesterId, portfolio_item_id: item.id } },
+    });
+    is_liked = !!existing;
+  }
 
   const data = {
     ...formatItem(item),
     author_name: profile?.display_name || null,
     author_avatar: profile?.avatar_url || null,
     author_username: profile?.username || null,
+    like_count,
+    is_liked,
   };
 
   res.status(200).json({ success: true, data });
@@ -92,6 +138,7 @@ const create = async (req, res) => {
       visibility: visibility || 'public',
     },
   });
+  await tryAwardAchievements(req.user.id);
 
   res.status(201).json({ success: true, data: formatItem(item) });
 };
@@ -117,10 +164,7 @@ const update = async (req, res) => {
   if (visibility !== undefined) updateData.visibility = visibility;
   updateData.updated_at = new Date();
 
-  const updated = await prisma.portfolioItem.update({
-    where: { id: req.params.id },
-    data: updateData,
-  });
+  const updated = await prisma.portfolioItem.update({ where: { id: req.params.id }, data: updateData });
 
   res.status(200).json({ success: true, data: formatItem(updated) });
 };
@@ -141,4 +185,30 @@ const remove = async (req, res) => {
   res.status(200).json({ success: true, data: { message: 'Portfolio item deleted' } });
 };
 
-module.exports = { getAll, getById, create, update, remove };
+const toggleLike = async (req, res) => {
+  const itemId = req.params.id;
+  const userId = req.user.id;
+
+  const item = await prisma.portfolioItem.findUnique({ where: { id: itemId } });
+  if (!item) {
+    return res.status(404).json({ success: false, message: 'Portfolio item not found' });
+  }
+
+  const existing = await prisma.like.findUnique({
+    where: { user_id_portfolio_item_id: { user_id: userId, portfolio_item_id: itemId } },
+  });
+
+  if (existing) {
+    await prisma.like.delete({
+      where: { user_id_portfolio_item_id: { user_id: userId, portfolio_item_id: itemId } },
+    });
+  } else {
+    await prisma.like.create({ data: { user_id: userId, portfolio_item_id: itemId } });
+  }
+
+  const like_count = await prisma.like.count({ where: { portfolio_item_id: itemId } });
+  await tryAwardAchievements(item.user_id);
+  res.status(200).json({ success: true, data: { liked: !existing, like_count } });
+};
+
+module.exports = { getAll, getById, create, update, remove, toggleLike };

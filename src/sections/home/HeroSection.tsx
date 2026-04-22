@@ -4,7 +4,7 @@ export default function HeroSection() {
   return (
     <section className="relative w-full overflow-hidden -mt-16" style={{ height: '100dvh', minHeight: '100vh' }}>
 
-      {/* ── Background Video — right 85% ── */}
+      {/* ── Background Video - right 85% ── */}
       <video
         autoPlay
         muted
@@ -28,7 +28,7 @@ export default function HeroSection() {
         }}
       />
 
-      {/* ── Content — left-anchored inside dark zone ── */}
+      {/* ── Content - left-anchored inside dark zone ── */}
       <div className="absolute inset-0 z-10 flex flex-col justify-end">
         <div className="px-8 sm:px-14 lg:px-20 pb-14 sm:pb-18 lg:pb-24" style={{ maxWidth: '58vw' }}>
 

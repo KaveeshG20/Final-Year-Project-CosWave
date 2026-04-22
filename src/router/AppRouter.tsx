@@ -33,7 +33,9 @@ import EventDetailPage from '../pages/EventDetailPage';
 import NewEventPage from '../pages/NewEventPage';
 import EditEventPage from '../pages/EditEventPage';
 import NotificationsPage from '../pages/NotificationsPage';
+import AchievementsPage from '../pages/AchievementsPage';
 import CosplayStudioPage from '../pages/CosplayStudioPage';
+import ThreeDPreviewPage from '../pages/ThreeDPreviewPage';
 import SearchPage from '../pages/SearchPage';
 import AdminDashboardPage from '../pages/AdminDashboardPage';
 import AdminUsersPage from '../pages/AdminUsersPage';
@@ -57,6 +59,7 @@ export default function AppRouter() {
       <Route path="/events" element={<EventsPage />} />
       <Route path="/events/:id" element={<EventDetailPage />} />
       <Route path="/studio" element={<CosplayStudioPage />} />
+      <Route path="/studio/3d" element={<ThreeDPreviewPage />} />
       <Route path="/search" element={<SearchPage />} />
 
       {/* Protected - User */}
@@ -69,6 +72,7 @@ export default function AppRouter() {
       <Route path="/projects/:id/edit" element={<ProtectedRoute><EditProjectPage /></ProtectedRoute>} />
       <Route path="/projects/:id/tasks" element={<ProtectedRoute><TaskBoardPage /></ProtectedRoute>} />
       <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
+      <Route path="/achievements" element={<ProtectedRoute><AchievementsPage /></ProtectedRoute>} />
       <Route path="/ai" element={<ProtectedRoute><CosplayStudioPage /></ProtectedRoute>} />
 
       {/* Protected - Admin */}

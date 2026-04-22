@@ -1,5 +1,5 @@
 /**
- * Meshy AI API client — image-to-3D generation.
+ * Meshy AI API client - image-to-3D generation.
  * Free tier: 200 credits/month at https://www.meshy.ai
  */
 

@@ -50,7 +50,18 @@ export const adminService = {
   async updateRegistrationStatus(id: string, status: string): Promise<void> {
     await api.put(`/admin/registrations/${id}`, { status });
   },
+
+  async getAnalytics(): Promise<AdminAnalytics> {
+    const response = await api.get('/admin/analytics');
+    return response.data.data;
+  },
 };
+
+export interface AdminAnalytics {
+  portfolioByCategory: { category: string; count: number }[];
+  registrationsByEvent: { event_title: string; count: number }[];
+  usersByMonth: { month: string; count: number }[];
+}
 
 export interface AdminRegistration {
   _id: string;

@@ -14,7 +14,7 @@ export function useNotifications(userId?: string) {
       const data = await notificationService.getAll(userId);
       setNotifications(data);
     } catch {
-      // silently fail — user might be logged out
+      // silently fail - user might be logged out
     }
   }, [userId, setNotifications]);
 

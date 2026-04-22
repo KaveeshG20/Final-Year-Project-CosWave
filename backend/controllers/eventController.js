@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const asyncHandler = require('../middleware/asyncHandler');
 const prisma = require('../lib/prisma');
+const { tryAwardAchievements } = require('../services/achievementService');
 
 const getAll = asyncHandler(async (req, res) => {
   const events = await prisma.event.findMany({ orderBy: { event_datetime: 'asc' } });
@@ -138,7 +139,7 @@ const rsvp = asyncHandler(async (req, res) => {
     throw err;
   }
   if (!user) {
-    const err = new Error('Session expired — please log in again');
+    const err = new Error('Session expired - please log in again');
     err.status = 401;
     throw err;
   }
@@ -148,6 +149,7 @@ const rsvp = asyncHandler(async (req, res) => {
     update: { status: 'registered' },
     create: { event_id: event.id, user_id: req.user.id, status: 'registered' },
   });
+  await tryAwardAchievements(req.user.id);
 
   const { id, ...rest } = registration;
   res.status(200).json({ success: true, data: { _id: id, ...rest } });

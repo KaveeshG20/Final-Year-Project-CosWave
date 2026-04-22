@@ -1,7 +1,7 @@
 {
   "name": "coswave-backend",
   "version": "1.0.0",
-  "description": "CosWave MERN backend — campus prototype",
+  "description": "CosWave MERN backend - campus prototype",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

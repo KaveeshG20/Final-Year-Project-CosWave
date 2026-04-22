@@ -26,6 +26,8 @@ model User {
   notifications   Notification[]
   recommendations AIRecommendation[]
   assets          Asset[]
+  likes           Like[]
+  userBadges      UserBadge[]
 }
 
 model Profile {
@@ -55,6 +57,18 @@ model PortfolioItem {
   visibility  String   @default("public")
   created_at  DateTime @default(now())
   updated_at  DateTime @default(now())
+  likes       Like[]
+}
+
+model Like {
+  id                String        @id @default(cuid())
+  user_id           String
+  user              User          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  portfolio_item_id String
+  portfolioItem     PortfolioItem @relation(fields: [portfolio_item_id], references: [id], onDelete: Cascade)
+  created_at        DateTime      @default(now())
+
+  @@unique([user_id, portfolio_item_id])
 }
 
 model Project {
@@ -138,6 +152,35 @@ model Notification {
   reference_id String?
   read_at      DateTime?
   created_at   DateTime  @default(now())
+}
+
+model BadgeDefinition {
+  id             String     @id @default(cuid())
+  slug           String     @unique
+  name           String
+  description    String
+  icon           String     @default("trophy")
+  category       String
+  points         Int        @default(0)
+  criteria_key   String
+  criteria_value Int
+  is_active      Boolean    @default(true)
+  created_at     DateTime   @default(now())
+  updated_at     DateTime   @default(now())
+
+  userBadges UserBadge[]
+}
+
+model UserBadge {
+  id                String          @id @default(cuid())
+  user_id           String
+  user              User            @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  badge_id          String
+  badge             BadgeDefinition @relation(fields: [badge_id], references: [id], onDelete: Cascade)
+  awarded_at        DateTime        @default(now())
+  progress_snapshot String          @default("{}")
+
+  @@unique([user_id, badge_id])
 }
 
 model AIRecommendation {

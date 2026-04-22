@@ -15,6 +15,8 @@ export interface Project {
   // Computed fields
   owner_name?: string;
   member_count?: number;
+  is_member?: boolean;
+  my_role?: MemberRole | null;
   task_stats?: TaskStats;
 }
 

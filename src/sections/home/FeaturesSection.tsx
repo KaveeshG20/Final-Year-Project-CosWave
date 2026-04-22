@@ -64,7 +64,7 @@ export default function FeaturesSection() {
   return (
     <div className="relative">
       {/* ── Full-bleed Top Dark Cinematic Veil ── */}
-      {/* Absolutely positioned, 100vw wide, centred — escapes all container padding */}
+      {/* Absolutely positioned, 100vw wide, centred - escapes all container padding */}
       <div
         aria-hidden="true"
         className="pointer-events-none select-none absolute top-0 left-0 right-0 z-0"
@@ -79,7 +79,7 @@ export default function FeaturesSection() {
 
       {/* ── Header ── */}
       <div className="relative pt-8 sm:pt-12 lg:pt-20 mb-12 sm:mb-16 lg:mb-20">
-        {/* Background text — hidden on mobile */}
+        {/* Background text - hidden on mobile */}
         <div className="hidden lg:block absolute -top-8 left-1/2 -translate-x-1/2 font-display font-black text-[10rem] xl:text-[12rem] leading-none text-white/6 select-none pointer-events-none whitespace-nowrap">
           FEATURES
         </div>

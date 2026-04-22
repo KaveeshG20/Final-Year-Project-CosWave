@@ -87,7 +87,7 @@ export default function PortfolioFeedSection() {
             {items.map((item, i) => {
               const isHero = i === 0;
               return isHero ? (
-                /* Hero Card — spans 2 cols, 2 rows on lg */
+                /* Hero Card - spans 2 cols, 2 rows on lg */
                 <Link
                   key={item._id}
                   to={`/portfolio/${item._id}`}
@@ -114,6 +114,12 @@ export default function PortfolioFeedSection() {
                           ))}
                         </div>
                       )}
+                      {(item.like_count ?? 0) > 0 && (
+                        <span className="ml-auto font-mono text-[10px] text-white/40 flex items-center gap-1">
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+                          {item.like_count}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </Link>
@@ -136,7 +142,15 @@ export default function PortfolioFeedSection() {
                       <h3 className="font-display font-bold text-sm group-hover:text-white transition-colors">{item.title}</h3>
                       <span className="font-mono text-[10px] uppercase tracking-wider text-white/50 flex-shrink-0">{item.category}</span>
                     </div>
-                    <p className="font-mono text-[10px] text-white/40">{item.author_name}</p>
+                    <div className="flex items-center justify-between">
+                      <p className="font-mono text-[10px] text-white/40">{item.author_name}</p>
+                      {(item.like_count ?? 0) > 0 && (
+                        <span className="font-mono text-[10px] text-white/40 flex items-center gap-1">
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+                          {item.like_count}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </Link>
               );

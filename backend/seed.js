@@ -13,6 +13,7 @@ async function seed() {
   await prisma.projectMember.deleteMany();
   await prisma.project.deleteMany();
   await prisma.event.deleteMany();
+  await prisma.like.deleteMany();
   await prisma.portfolioItem.deleteMany();
   await prisma.asset.deleteMany();
   await prisma.profile.deleteMany();
@@ -85,43 +86,84 @@ async function seed() {
   console.log('Created 14 event registrations');
 
   // ---- PROJECTS ----
-  const proj1 = await prisma.project.create({ data: { owner_id: sasha.id, title: 'Berserk Group Cosplay Build', description: 'Team project to build the full Band of the Hawk group cosplay for Comic Con 2026.', deadline: new Date('2026-07-01'), target_event_id: ev4.id, visibility: 'team', cover_image: 'https://images.pexels.com/photos/18039107/pexels-photo-18039107.jpeg?auto=compress&cs=tinysrgb&w=800' } });
-  const proj2 = await prisma.project.create({ data: { owner_id: kaito.id, title: 'LED Prop Workshop Prep', description: 'Preparing demo props and materials list for the LED integration workshop.', deadline: new Date('2026-05-01'), visibility: 'private', cover_image: 'https://images.pexels.com/photos/2085831/pexels-photo-2085831.jpeg?auto=compress&cs=tinysrgb&w=800' } });
+  const proj0 = await prisma.project.create({ data: { owner_id: admin.id, title: 'CosWave Platform Launch 2026', description: 'Coordinating all platform features, community events, and social media for the official CosWave public launch.', deadline: new Date('2026-08-01'), visibility: 'public', cover_image: 'https://images.pexels.com/photos/1036936/pexels-photo-1036936.jpeg?auto=compress&cs=tinysrgb&w=800' } });
+  const proj1 = await prisma.project.create({ data: { owner_id: sasha.id, title: 'Berserk Group Cosplay Build', description: 'Team project to build the full Band of the Hawk group cosplay for Comic Con 2026.', deadline: new Date('2026-07-01'), target_event_id: ev4.id, visibility: 'public', cover_image: 'https://images.pexels.com/photos/18039107/pexels-photo-18039107.jpeg?auto=compress&cs=tinysrgb&w=800' } });
+  const proj2 = await prisma.project.create({ data: { owner_id: kaito.id, title: 'LED Prop Workshop Prep', description: 'Preparing demo props and materials list for the LED integration workshop at MakerSpace.', deadline: new Date('2026-05-01'), visibility: 'public', cover_image: 'https://images.pexels.com/photos/2085831/pexels-photo-2085831.jpeg?auto=compress&cs=tinysrgb&w=800' } });
   const proj3 = await prisma.project.create({ data: { owner_id: nadia.id, title: 'Fantasy Dress Collection', description: 'Creating a series of 5 original fantasy dress designs inspired by Sri Lankan traditional wear.', deadline: new Date('2026-06-15'), visibility: 'public', cover_image: 'https://images.pexels.com/photos/2014874/pexels-photo-2014874.jpeg?auto=compress&cs=tinysrgb&w=800' } });
-  const proj4 = await prisma.project.create({ data: { owner_id: ravi.id, title: 'Monster Prosthetics Series', description: 'Sculpting and casting a series of 3 original monster prosthetic pieces.', deadline: new Date('2026-04-01'), target_event_id: ev5.id, visibility: 'team', cover_image: 'https://images.pexels.com/photos/5765768/pexels-photo-5765768.jpeg?auto=compress&cs=tinysrgb&w=800' } });
-  console.log('Created 4 projects');
+  const proj4 = await prisma.project.create({ data: { owner_id: ravi.id, title: 'Monster Prosthetics Series', description: 'Sculpting and casting a series of 3 original monster prosthetic pieces for the SFX Jam.', deadline: new Date('2026-05-15'), target_event_id: ev5.id, visibility: 'public', cover_image: 'https://images.pexels.com/photos/5765768/pexels-photo-5765768.jpeg?auto=compress&cs=tinysrgb&w=800' } });
+  const proj5 = await prisma.project.create({ data: { owner_id: luna.id, title: 'Cosplay Photo Lookbook 2026', description: 'Collaborative photography project shooting 10 cosplayers from the community for a digital lookbook.', deadline: new Date('2026-09-01'), visibility: 'public', cover_image: 'https://images.pexels.com/photos/2608517/pexels-photo-2608517.jpeg?auto=compress&cs=tinysrgb&w=800' } });
+  console.log('Created 6 projects');
 
   // ---- PROJECT MEMBERS ----
   await prisma.projectMember.createMany({
     data: [
-      { project_id: proj1.id, user_id: sasha.id, role: 'owner' },
-      { project_id: proj1.id, user_id: kaito.id, role: 'member' },
-      { project_id: proj1.id, user_id: nadia.id, role: 'member' },
-      { project_id: proj1.id, user_id: ravi.id, role: 'member' },
-      { project_id: proj2.id, user_id: kaito.id, role: 'owner' },
-      { project_id: proj3.id, user_id: nadia.id, role: 'owner' },
-      { project_id: proj3.id, user_id: luna.id, role: 'member' },
-      { project_id: proj4.id, user_id: ravi.id, role: 'owner' },
-      { project_id: proj4.id, user_id: sasha.id, role: 'member' },
+      // Admin's own project
+      { project_id: proj0.id, user_id: admin.id, role: 'owner' },
+      { project_id: proj0.id, user_id: sasha.id, role: 'member' },
+      { project_id: proj0.id, user_id: luna.id,  role: 'member' },
+      // Admin is viewer on Berserk project
+      { project_id: proj1.id, user_id: admin.id,  role: 'viewer' },
+      { project_id: proj1.id, user_id: sasha.id,  role: 'owner' },
+      { project_id: proj1.id, user_id: kaito.id,  role: 'member' },
+      { project_id: proj1.id, user_id: nadia.id,  role: 'member' },
+      { project_id: proj1.id, user_id: ravi.id,   role: 'member' },
+      // LED Workshop
+      { project_id: proj2.id, user_id: kaito.id,  role: 'owner' },
+      { project_id: proj2.id, user_id: sasha.id,  role: 'member' },
+      // Fantasy Dress
+      { project_id: proj3.id, user_id: nadia.id,  role: 'owner' },
+      { project_id: proj3.id, user_id: luna.id,   role: 'member' },
+      // Monster Prosthetics
+      { project_id: proj4.id, user_id: ravi.id,   role: 'owner' },
+      { project_id: proj4.id, user_id: sasha.id,  role: 'member' },
+      // Lookbook
+      { project_id: proj5.id, user_id: luna.id,   role: 'owner' },
+      { project_id: proj5.id, user_id: kaito.id,  role: 'member' },
+      { project_id: proj5.id, user_id: nadia.id,  role: 'member' },
     ],
   });
-  console.log('Created 9 project members');
+  console.log('Created 17 project members');
 
   // ---- TASKS ----
-  const t1 = await prisma.task.create({ data: { project_id: proj1.id, title: 'Draft Guts armor pattern pieces', description: 'Create paper patterns for all Berserker Armor segments.', status: 'done', due_date: new Date('2026-02-15'), assigned_to: sasha.id, created_by: sasha.id } });
-  const t2 = await prisma.task.create({ data: { project_id: proj1.id, title: 'Source EVA foam and Worbla sheets', description: 'Order 10mm and 6mm EVA foam rolls plus Worbla sheets.', status: 'done', due_date: new Date('2026-02-20'), assigned_to: sasha.id, created_by: sasha.id } });
-  const t3 = await prisma.task.create({ data: { project_id: proj1.id, title: '3D print Griffith helmet details', description: 'Model and print the ornate details for Griffith Falcon helmet.', status: 'in_progress', due_date: new Date('2026-04-01'), assigned_to: kaito.id, created_by: sasha.id } });
-  const t4 = await prisma.task.create({ data: { project_id: proj1.id, title: 'Sew Casca costume base layer', description: 'Create the bodysuit and tunic base for Casca Golden Age outfit.', status: 'in_progress', due_date: new Date('2026-04-15'), assigned_to: nadia.id, created_by: sasha.id } });
-  const t5 = await prisma.task.create({ data: { project_id: proj1.id, title: 'Sculpt Pippin helmet prosthetic', description: 'Sculpt the enlarged Pippin helmet/mask in clay for mold-making.', status: 'todo', due_date: new Date('2026-05-01'), assigned_to: ravi.id, created_by: sasha.id } });
-  const t6 = await prisma.task.create({ data: { project_id: proj2.id, title: 'Build NeoPixel sword demo', description: 'Create a small LED sword prop demonstrating addressable LED animation.', status: 'in_progress', due_date: new Date('2026-04-20'), assigned_to: kaito.id, created_by: kaito.id } });
-  const t7 = await prisma.task.create({ data: { project_id: proj2.id, title: 'Prepare materials list and handout', description: 'Write up workshop materials list, safety notes, and circuit diagrams.', status: 'todo', due_date: new Date('2026-04-25'), assigned_to: kaito.id, created_by: kaito.id } });
-  const t8 = await prisma.task.create({ data: { project_id: proj3.id, title: 'Sketch all 5 dress designs', description: 'Complete concept sketches for all 5 fusion dresses with fabric swatches.', status: 'done', due_date: new Date('2026-02-28'), assigned_to: nadia.id, created_by: nadia.id } });
-  const t9 = await prisma.task.create({ data: { project_id: proj3.id, title: 'Complete dress #1 - Lotus Maiden', description: 'Full construction of the first dress inspired by lotus motifs.', status: 'in_progress', due_date: new Date('2026-04-10'), assigned_to: nadia.id, created_by: nadia.id } });
-  const t10 = await prisma.task.create({ data: { project_id: proj3.id, title: 'Photograph completed dresses', description: 'Studio photoshoot of each completed dress with styled models.', status: 'todo', due_date: new Date('2026-06-10'), assigned_to: luna.id, created_by: nadia.id } });
-  const t11 = await prisma.task.create({ data: { project_id: proj4.id, title: 'Sculpt creature #1 - Swamp Thing', description: 'Clay sculpture for the first prosthetic piece. Full face with textured skin.', status: 'done', due_date: new Date('2026-02-15'), assigned_to: ravi.id, created_by: ravi.id } });
-  const t12 = await prisma.task.create({ data: { project_id: proj4.id, title: 'Cast silicone molds for creature #1', description: 'Create two-part silicone mold from the clay sculpture.', status: 'in_progress', due_date: new Date('2026-03-15'), assigned_to: ravi.id, created_by: ravi.id } });
-  const t13 = await prisma.task.create({ data: { project_id: proj4.id, title: 'Paint and detail foam base structure', description: 'Build EVA foam underskull for prosthetic mounting.', status: 'todo', due_date: new Date('2026-03-25'), assigned_to: sasha.id, created_by: ravi.id } });
-  console.log('Created 13 tasks');
+  // Admin project tasks
+  await prisma.task.createMany({ data: [
+    { project_id: proj0.id, title: 'Set up platform announcement page', status: 'done', due_date: new Date('2026-03-01'), assigned_to: admin.id, created_by: admin.id },
+    { project_id: proj0.id, title: 'Create social media content calendar', status: 'done', due_date: new Date('2026-04-01'), assigned_to: luna.id, created_by: admin.id },
+    { project_id: proj0.id, title: 'Onboard 10 featured creators for launch', status: 'in_progress', due_date: new Date('2026-06-01'), assigned_to: admin.id, created_by: admin.id },
+    { project_id: proj0.id, title: 'Plan launch event at BMICH', status: 'in_progress', due_date: new Date('2026-07-01'), assigned_to: sasha.id, created_by: admin.id },
+    { project_id: proj0.id, title: 'Finalize platform feature list', status: 'todo', due_date: new Date('2026-07-15'), assigned_to: admin.id, created_by: admin.id },
+    { project_id: proj0.id, title: 'Press release and media outreach', status: 'todo', due_date: new Date('2026-07-20'), assigned_to: luna.id, created_by: admin.id },
+  ]});
+  // Berserk project tasks
+  const t1 = await prisma.task.create({ data: { project_id: proj1.id, title: 'Draft Guts armor pattern pieces', status: 'done', due_date: new Date('2026-02-15'), assigned_to: sasha.id, created_by: sasha.id } });
+  const t2 = await prisma.task.create({ data: { project_id: proj1.id, title: 'Source EVA foam and Worbla sheets', status: 'done', due_date: new Date('2026-02-20'), assigned_to: sasha.id, created_by: sasha.id } });
+  const t3 = await prisma.task.create({ data: { project_id: proj1.id, title: '3D print Griffith helmet details', status: 'in_progress', due_date: new Date('2026-05-01'), assigned_to: kaito.id, created_by: sasha.id } });
+  const t4 = await prisma.task.create({ data: { project_id: proj1.id, title: 'Sew Casca costume base layer', status: 'in_progress', due_date: new Date('2026-05-15'), assigned_to: nadia.id, created_by: sasha.id } });
+  const t5 = await prisma.task.create({ data: { project_id: proj1.id, title: 'Sculpt Pippin helmet prosthetic', status: 'todo', due_date: new Date('2026-06-01'), assigned_to: ravi.id, created_by: sasha.id } });
+  // LED Workshop tasks
+  const t6 = await prisma.task.create({ data: { project_id: proj2.id, title: 'Build NeoPixel sword demo', status: 'done', due_date: new Date('2026-04-01'), assigned_to: kaito.id, created_by: kaito.id } });
+  const t7 = await prisma.task.create({ data: { project_id: proj2.id, title: 'Build LED shield prop', status: 'in_progress', due_date: new Date('2026-04-20'), assigned_to: sasha.id, created_by: kaito.id } });
+  await prisma.task.create({ data: { project_id: proj2.id, title: 'Prepare materials list and handout', status: 'todo', due_date: new Date('2026-04-28'), assigned_to: kaito.id, created_by: kaito.id } });
+  // Fantasy Dress tasks
+  const t8 = await prisma.task.create({ data: { project_id: proj3.id, title: 'Sketch all 5 dress designs', status: 'done', due_date: new Date('2026-02-28'), assigned_to: nadia.id, created_by: nadia.id } });
+  const t9 = await prisma.task.create({ data: { project_id: proj3.id, title: 'Complete dress #1 - Lotus Maiden', status: 'done', due_date: new Date('2026-03-30'), assigned_to: nadia.id, created_by: nadia.id } });
+  const t10 = await prisma.task.create({ data: { project_id: proj3.id, title: 'Complete dress #2 - Peacock Queen', status: 'in_progress', due_date: new Date('2026-05-10'), assigned_to: nadia.id, created_by: nadia.id } });
+  await prisma.task.create({ data: { project_id: proj3.id, title: 'Photograph completed dresses', status: 'todo', due_date: new Date('2026-06-10'), assigned_to: luna.id, created_by: nadia.id } });
+  // Monster Prosthetics tasks
+  const t11 = await prisma.task.create({ data: { project_id: proj4.id, title: 'Sculpt creature #1 - Swamp Beast', status: 'done', due_date: new Date('2026-03-01'), assigned_to: ravi.id, created_by: ravi.id } });
+  const t12 = await prisma.task.create({ data: { project_id: proj4.id, title: 'Cast silicone molds for creature #1', status: 'done', due_date: new Date('2026-03-20'), assigned_to: ravi.id, created_by: ravi.id } });
+  const t13 = await prisma.task.create({ data: { project_id: proj4.id, title: 'Paint and detail foam base structure', status: 'in_progress', due_date: new Date('2026-04-25'), assigned_to: sasha.id, created_by: ravi.id } });
+  await prisma.task.create({ data: { project_id: proj4.id, title: 'Sculpt creature #2 - Cave Troll', status: 'todo', due_date: new Date('2026-05-10'), assigned_to: ravi.id, created_by: ravi.id } });
+  // Lookbook tasks
+  await prisma.task.createMany({ data: [
+    { project_id: proj5.id, title: 'Scout and confirm 10 cosplayer subjects', status: 'done', due_date: new Date('2026-04-15'), assigned_to: luna.id, created_by: luna.id },
+    { project_id: proj5.id, title: 'Book studio for indoor shots', status: 'done', due_date: new Date('2026-04-20'), assigned_to: luna.id, created_by: luna.id },
+    { project_id: proj5.id, title: 'Shoot outdoor locations - Galle Face', status: 'in_progress', due_date: new Date('2026-06-01'), assigned_to: luna.id, created_by: luna.id },
+    { project_id: proj5.id, title: 'Post-process and edit all photos', status: 'in_progress', due_date: new Date('2026-07-01'), assigned_to: kaito.id, created_by: luna.id },
+    { project_id: proj5.id, title: 'Design lookbook layout (PDF + web)', status: 'todo', due_date: new Date('2026-08-01'), assigned_to: nadia.id, created_by: luna.id },
+    { project_id: proj5.id, title: 'Publish and distribute', status: 'todo', due_date: new Date('2026-09-01'), assigned_to: luna.id, created_by: luna.id },
+  ]});
+  console.log('Created tasks for all 6 projects');
 
   // ---- NOTIFICATIONS ----
   await prisma.notification.createMany({

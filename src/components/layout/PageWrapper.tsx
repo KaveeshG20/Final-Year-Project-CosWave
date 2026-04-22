@@ -8,7 +8,7 @@ interface PageWrapperProps {
 
 export default function PageWrapper({ children, className }: PageWrapperProps) {
   return (
-    <main className={cn('min-h-screen pt-16', className)}>
+    <main className={cn('min-h-screen', className)}>
       {children}
     </main>
   );

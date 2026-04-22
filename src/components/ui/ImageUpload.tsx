@@ -115,7 +115,7 @@ export default function ImageUpload({ value, onChange, label }: ImageUploadProps
                 <polyline points="21 15 16 10 5 21" />
               </svg>
               <p className="text-sm text-text-muted">Drag & drop or click to upload</p>
-              <p className="text-xs text-text-muted/50 mt-1">JPEG, PNG, WebP — max 10MB</p>
+              <p className="text-xs text-text-muted/50 mt-1">JPEG, PNG, WebP - max 10MB</p>
             </>
           )}
         </div>

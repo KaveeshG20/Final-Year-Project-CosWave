@@ -1,4 +1,5 @@
 import { useState, useRef, Suspense, useMemo, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Stage, useGLTF, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
@@ -238,35 +239,45 @@ export default function ThreeDViewerSection() {
 
   return (
     <SectionWrapper>
-      <div className="py-8">
-        {/* Header */}
-        <div className="mb-6">
-          <p className="font-mono text-[10px] tracking-[0.35em] uppercase text-white/45 mb-4">Interactive</p>
-          <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-3">3D Costume Viewer</h1>
-          <p className="text-white/50 text-sm">Explore 3D models, preview images on surfaces, or generate 3D from photos</p>
+      <div className="max-w-6xl mx-auto py-8 space-y-6">
+        <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/2 p-6 sm:p-8">
+          <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-cyan-500/10 via-transparent to-violet-500/10" />
+          <div className="relative flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <div>
+              <p className="font-mono text-[10px] tracking-[0.35em] uppercase text-white/45 mb-3">Interactive</p>
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight">3D lab</h1>
+              <p className="text-white/55 text-sm mt-2 max-w-xl">
+                Browse models, map a reference onto surfaces, or generate a GLB from a photo (Meshy).
+              </p>
+            </div>
+            <Link
+              to="/studio"
+              className="shrink-0 font-mono text-xs uppercase tracking-wider text-white/80 bg-white/10 hover:bg-white/15 px-4 py-2.5 rounded-lg transition-colors"
+            >
+              ← AI studio
+            </Link>
+          </div>
         </div>
 
-        {/* Tab Switcher */}
-        <div className="flex gap-2 mb-4">
+        <div className="flex flex-wrap gap-2">
           {(['models', 'image', 'generate'] as TabMode[]).map((tab) => (
             <button
               key={tab}
               onClick={() => setMode(tab)}
-              className={`px-5 py-2 rounded-lg border text-sm font-display font-bold transition-all duration-300 ${
+              className={`px-4 py-1.5 rounded-full border text-xs font-mono uppercase tracking-wider transition-all duration-300 ${
                 mode === tab
-                  ? 'border-white bg-white/[0.06] text-white'
-                  : 'border-white/[0.06] text-white/50 hover:border-white/[0.12] hover:text-white'
+                  ? 'border-white bg-white text-black'
+                  : 'border-white/10 text-white/45 hover:border-white/25 hover:text-white'
               }`}
             >
-              {tab === 'models' ? '3D Models' : tab === 'image' ? 'Image Preview' : 'Generate 3D'}
+              {tab === 'models' ? 'Models' : tab === 'image' ? 'Image' : 'Generate'}
             </button>
           ))}
         </div>
 
-        {/* 3D Canvas + Side Panel */}
-        <div className="flex flex-col lg:flex-row gap-4 mb-4">
+        <div className="flex flex-col lg:flex-row gap-4">
         <div
-          className="rounded-lg border border-white/[0.06] bg-white/[0.02] relative overflow-hidden h-[300px] sm:h-[400px] lg:h-[550px] flex-1"
+          className="rounded-xl border border-white/10 bg-white/4 relative overflow-hidden h-[300px] sm:h-[400px] lg:h-[520px] flex-1"
           onDragOver={(e) => e.preventDefault()}
           onDrop={handleDrop}
         >
@@ -309,7 +320,7 @@ export default function ThreeDViewerSection() {
             </div>
           )}
 
-          {/* Upload Prompt — image mode */}
+          {/* Upload Prompt - image mode */}
           {mode === 'image' && !imageUrl && (
             <div className="absolute inset-0 z-20 flex items-center justify-center">
               <label className="cursor-pointer group">
@@ -325,7 +336,7 @@ export default function ThreeDViewerSection() {
             </div>
           )}
 
-          {/* Generate mode — upload prompt or progress overlay */}
+          {/* Generate mode - upload prompt or progress overlay */}
           {mode === 'generate' && genStatus === 'idle' && !genFile && (
             <div className="absolute inset-0 z-20 flex items-center justify-center">
               <label className="cursor-pointer group">
@@ -342,7 +353,7 @@ export default function ThreeDViewerSection() {
             </div>
           )}
 
-          {/* Generate mode — generating overlay */}
+          {/* Generate mode - generating overlay */}
           {mode === 'generate' && (genStatus === 'uploading' || genStatus === 'generating') && (
             <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/50 backdrop-blur-sm">
               <div className="text-center p-6 max-w-xs">
@@ -360,14 +371,14 @@ export default function ThreeDViewerSection() {
             </div>
           )}
 
-          {/* Generate mode — preview image before generation */}
+          {/* Generate mode - preview image before generation */}
           {mode === 'generate' && genFile && genStatus === 'idle' && genPreview && (
             <div className="absolute inset-0 z-15 flex items-center justify-center">
               <img src={genPreview} alt="Preview" className="max-h-full max-w-full object-contain opacity-40" />
             </div>
           )}
 
-          {/* Generate mode — error */}
+          {/* Generate mode - error */}
           {mode === 'generate' && genStatus === 'error' && (
             <div className="absolute inset-0 z-20 flex items-center justify-center">
               <div className="text-center p-6">
@@ -407,7 +418,7 @@ export default function ThreeDViewerSection() {
         </div>
 
         {/* ─── Right Side Panel ─── */}
-        <div className="lg:w-64 flex-shrink-0 rounded-lg border border-white/[0.06] bg-white/[0.02] p-4 flex flex-col gap-5">
+        <div className="lg:w-64 shrink-0 rounded-xl border border-white/10 bg-white/4 p-4 flex flex-col gap-5">
           {mode === 'models' && (
             <>
               <div>

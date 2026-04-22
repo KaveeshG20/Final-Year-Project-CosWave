@@ -4,7 +4,8 @@ export type NotificationType =
   | 'task_overdue'
   | 'project_deadline'
   | 'event_deadline'
-  | 'invited';
+  | 'invited'
+  | 'badge_earned';
 
 export interface NotificationPayload {
   task_id?: string;
@@ -16,6 +17,10 @@ export interface NotificationPayload {
   deadline?: string;
   event_datetime?: string;
   registration_deadline?: string;
+  badge_slug?: string;
+  badge_name?: string;
+  badge_icon?: string;
+  points?: number;
 }
 
 export interface Notification {

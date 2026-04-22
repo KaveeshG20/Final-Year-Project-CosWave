@@ -44,7 +44,6 @@ export default function AdminRegistrationsSection() {
   const statusCounts = {
     all: registrations.length,
     registered: registrations.filter((r) => r.status === 'registered').length,
-    pending: registrations.filter((r) => r.status === 'pending').length,
     cancelled: registrations.filter((r) => r.status === 'cancelled').length,
   };
 
@@ -63,7 +62,7 @@ export default function AdminRegistrationsSection() {
 
       {/* Status tabs */}
       <div className="flex gap-2 mb-6">
-        {(['all', 'registered', 'pending', 'cancelled'] as const).map((status) => (
+        {(['all', 'registered', 'cancelled'] as const).map((status) => (
           <button
             key={status}
             onClick={() => setFilterStatus(status)}
@@ -163,15 +162,14 @@ export default function AdminRegistrationsSection() {
 
                 {/* Actions */}
                 <div className="flex items-center gap-2 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                  {reg.status !== 'registered' && (
+                  {reg.status === 'cancelled' ? (
                     <button
                       onClick={() => handleStatusChange(reg._id, 'registered')}
                       className="px-3 py-1.5 rounded-[5px] text-[11px] font-medium bg-[#18181b] text-white hover:bg-[#27272a] transition-all duration-200"
                     >
-                      Approve
+                      Restore
                     </button>
-                  )}
-                  {reg.status !== 'cancelled' && (
+                  ) : (
                     <button
                       onClick={() => handleStatusChange(reg._id, 'cancelled')}
                       className="px-3 py-1.5 rounded-[5px] text-[11px] font-medium border border-[#e4e4e7] text-[#71717a] hover:bg-[#f4f4f5] transition-all duration-200"

@@ -322,7 +322,7 @@ export const mockTasks: Task[] = [
   { _id: 't3', project_id: 'proj1', title: 'Heat form helmet', description: 'Use heat gun to shape the helmet from flat EVA foam pieces.', status: 'done', due_date: '2026-02-10T00:00:00Z', assigned_to: 'u2', created_by: 'u1', created_at: '2026-01-10T10:00:00Z', updated_at: '2026-02-08T16:00:00Z', assignee_name: 'Kaito Fernando', assignee_avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=kaito' },
   { _id: 't4', project_id: 'proj1', title: 'Install LED eyes', description: 'Wire and install green LEDs for the Gundam helmet eye visor.', status: 'in_progress', due_date: '2026-02-20T00:00:00Z', assigned_to: 'u2', created_by: 'u1', created_at: '2026-01-15T10:00:00Z', updated_at: '2026-02-15T10:00:00Z', assignee_name: 'Kaito Fernando', assignee_avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=kaito' },
   { _id: 't5', project_id: 'proj1', title: 'Prime and base coat', description: 'Apply primer and white base coat to all armor pieces.', status: 'in_progress', due_date: '2026-02-28T00:00:00Z', assigned_to: 'u1', created_by: 'u1', created_at: '2026-01-20T10:00:00Z', updated_at: '2026-02-16T10:00:00Z', assignee_name: 'Sasha Perera', assignee_avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=sasha' },
-  { _id: 't6', project_id: 'proj1', title: 'Detail painting', description: 'Apply detail colors — blue, red, yellow accents matching RX-78 scheme.', status: 'in_progress', due_date: '2026-03-15T00:00:00Z', assigned_to: 'u1', created_by: 'u1', created_at: '2026-02-01T10:00:00Z', updated_at: '2026-02-10T10:00:00Z', assignee_name: 'Sasha Perera', assignee_avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=sasha' },
+  { _id: 't6', project_id: 'proj1', title: 'Detail painting', description: 'Apply detail colors - blue, red, yellow accents matching RX-78 scheme.', status: 'in_progress', due_date: '2026-03-15T00:00:00Z', assigned_to: 'u1', created_by: 'u1', created_at: '2026-02-01T10:00:00Z', updated_at: '2026-02-10T10:00:00Z', assignee_name: 'Sasha Perera', assignee_avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=sasha' },
   { _id: 't7', project_id: 'proj1', title: 'Build shield prop', description: 'Construct the Gundam shield from MDF and EVA foam.', status: 'todo', due_date: '2026-04-01T00:00:00Z', assigned_to: 'u2', created_by: 'u1', created_at: '2026-02-05T10:00:00Z', updated_at: '2026-02-05T10:00:00Z', assignee_name: 'Kaito Fernando', assignee_avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=kaito' },
   { _id: 't8', project_id: 'proj1', title: 'Photo shoot prep', description: 'Coordinate with Ravi for the final cosplay photo shoot.', status: 'todo', due_date: '2026-05-01T00:00:00Z', created_by: 'u1', created_at: '2026-02-10T10:00:00Z', updated_at: '2026-02-10T10:00:00Z' },
   // Project 2 tasks
@@ -374,7 +374,7 @@ export const mockEvents: CosEvent[] = [
     _id: 'ev3',
     created_by: 'u5',
     title: 'Anime Gathering Kandy',
-    description: 'Casual meetup for cosplayers and anime fans in Kandy. Bring your cosplay or come in casual — everyone welcome! Group photoshoot at 4 PM.',
+    description: 'Casual meetup for cosplayers and anime fans in Kandy. Bring your cosplay or come in casual - everyone welcome! Group photoshoot at 4 PM.',
     location: 'Kandy City Centre',
     event_datetime: '2026-04-05T13:00:00Z',
     registration_deadline: '2026-04-01T23:59:59Z',

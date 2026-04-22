@@ -39,4 +39,9 @@ export const portfolioService = {
   async deleteByAdmin(id: string): Promise<void> {
     await api.delete(`/portfolio/${id}`);
   },
+
+  async toggleLike(id: string): Promise<{ liked: boolean; like_count: number }> {
+    const response = await api.post(`/portfolio/${id}/like`);
+    return response.data.data;
+  },
 };
