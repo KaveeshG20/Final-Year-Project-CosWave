@@ -56,9 +56,9 @@ export default function Footer() {
           <div>
             <h4 className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/45 mb-4">Community</h4>
             <ul className="space-y-2.5">
-              <li><a href="#" className="text-sm text-white/40 hover:text-white transition-colors duration-300">Instagram</a></li>
-              <li><a href="#" className="text-sm text-white/40 hover:text-white transition-colors duration-300">Twitter/X</a></li>
-              <li><a href="#" className="text-sm text-white/40 hover:text-white transition-colors duration-300">Discord</a></li>
+              <li><a href="https://www.instagram.com/" target="_blank" rel="noreferrer" className="text-sm text-white/40 hover:text-white transition-colors duration-300">Instagram</a></li>
+              <li><a href="https://x.com/" target="_blank" rel="noreferrer" className="text-sm text-white/40 hover:text-white transition-colors duration-300">Twitter/X</a></li>
+              <li><a href="https://discord.com/" target="_blank" rel="noreferrer" className="text-sm text-white/40 hover:text-white transition-colors duration-300">Discord</a></li>
             </ul>
           </div>
         </div>

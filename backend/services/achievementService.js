@@ -12,6 +12,7 @@ const BADGE_CATALOG = [
     criteria_key: 'projects_owned',
     criteria_value: 1,
   },
+  
   {
     slug: 'project-architect',
     name: 'Project Architect',

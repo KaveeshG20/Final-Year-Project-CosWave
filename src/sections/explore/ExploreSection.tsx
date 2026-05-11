@@ -102,6 +102,8 @@ export default function ExploreSection() {
             { label: 'Creators', value: profiles.length, icon: <IconUsers /> },
             { label: 'Works', value: portfolioItems.length, icon: <IconImage /> },
             { label: 'Skills', value: allSkills.size, icon: <IconSpark /> },
+            { label: 'Skills', value: allSkills.size, icon: <IconCompass /> },
+            
           ].map((stat) => (
             <div
               key={stat.label}

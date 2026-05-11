@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import SectionWrapper from '../../components/layout/SectionWrapper';
 
 const features = [
@@ -7,54 +8,63 @@ const features = [
     description: 'Share your costumes, props, makeup, and photography with the community.',
     image: '/images/1 (1).jpg',
     size: 'col-span-1 row-span-1',
+    path: '/portfolio',
   },
   {
     title: '3D Preview',
     description: 'Explore cosplay props and armor in interactive 3D with color customization.',
     image: '/images/1 (4).jpg',
     size: 'col-span-1 lg:col-span-2 row-span-2',
+    path: '/studio/3d',
   },
   {
     title: 'Project Management',
     description: 'Plan cosplay builds with task boards, deadlines, and team collaboration.',
     image: '/images/1 (2).jpg',
     size: 'col-span-1 row-span-1',
+    path: '/projects',
   },
   {
     title: 'AI Recommendations',
     description: 'Get material and technique suggestions powered by AI for your cosplay builds.',
     image: '/images/1 (3).jpg',
     size: 'col-span-1 row-span-1',
+    path: '/ai',
   },
   {
     title: 'Event Discovery',
     description: 'Find cosplay events, workshops, and meetups happening across Sri Lanka.',
     image: '/images/1 (5).jpg',
     size: 'col-span-1 row-span-1',
+    path: '/events',
   },
   {
     title: 'Collaboration',
     description: 'Team up with other creators on group projects with role-based access.',
     image: '/images/1 (6).jpg',
     size: 'col-span-1 row-span-1',
+    path: '/projects',
   },
   {
     title: 'Resource Library',
     description: 'Access tutorials, guides, and templates from experienced cosplay creators.',
     image: '/images/1 (7).jpg',
     size: 'col-span-1 row-span-1',
+    path: '/explore',
   },
   {
     title: 'Community Forum',
     description: 'Connect with fellow cosplayers, ask questions, and share your progress.',
     image: '/images/1 (8).jpg',
     size: 'col-span-1 row-span-1',
+    path: '/explore',
   },
   {
     title: 'Progress Tracking',
     description: 'Monitor your cosplay journey with detailed build progress and achievement milestones.',
     image: '/images/1 (9).jpg',
     size: 'col-span-1 row-span-1',
+    path: '/achievements',
   },
 ];
 
@@ -99,8 +109,9 @@ export default function FeaturesSection() {
           const isWide = feature.size.includes('lg:col-span-2');
 
           return (
-            <div
+            <Link
               key={feature.title}
+              to={feature.path}
               className={`group relative overflow-hidden cursor-pointer transition-all duration-500 ${feature.size}`}
               style={{
                 minHeight: isTall ? '500px' : isWide ? '360px' : '380px',
@@ -168,7 +179,7 @@ export default function FeaturesSection() {
                   />
                 </div>
               </div>
-            </div>
+            </Link>
           );
         })}
       </div>
