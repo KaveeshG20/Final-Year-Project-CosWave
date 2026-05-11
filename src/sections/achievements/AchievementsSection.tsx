@@ -75,7 +75,7 @@ export default function AchievementsSection() {
         {!loading && data && (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8 mt-6">
-              <div className="rounded-xl border border-white/10 bg-gradient-to-br to-violet-500/5 p-4">
+              <div className="rounded-xl border border-white/10 bg-gradient-to-br from-indigo-500/10 to-violet-500/5 p-4">
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/45 mb-1">Unlocked</p>
                 <p className="font-display text-2xl font-black text-white">
                   {data.earned_count}/{data.total_count}
@@ -85,7 +85,6 @@ export default function AchievementsSection() {
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/45 mb-1">Points</p>
                 <p className="font-display text-2xl font-black text-white">{data.total_points}</p>
               </div>
-              
               <div className="rounded-xl border border-white/10 bg-gradient-to-br from-amber-500/10 to-orange-500/5 p-4">
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/45 mb-1">In Progress</p>
                 <p className="font-display text-2xl font-black text-white">

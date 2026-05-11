@@ -9,6 +9,7 @@ import Button from '../../components/ui/Button';
 import ProgressBar from '../../components/ui/ProgressBar';
 import { mockModels } from '../../data/mockData';
 import api from '../../lib/axios';
+import { useAuthStore } from '../../store/authStore';
 
 // ─── GLB Model Viewer ────────────────────────
 
@@ -101,8 +102,24 @@ const SURFACES: { value: SurfaceType; label: string }[] = [
 
 type TabMode = 'models' | 'image' | 'generate';
 type GenStatus = 'idle' | 'uploading' | 'generating' | 'done' | 'error';
+type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
+type SavedModel = {
+  _id: string;
+  url: string;
+  display_name: string;
+  meshy_task_id: string | null;
+  created_at: string;
+};
+
+function apiOrigin() {
+  return (api.defaults.baseURL || '').replace(/\/api\/?$/, '');
+}
+function localUrl(path: string) {
+  return `${apiOrigin()}${path}`;
+}
 
 export default function ThreeDViewerSection() {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [mode, setMode] = useState<TabMode>('models');
 
   // Model viewer state
@@ -121,6 +138,11 @@ export default function ThreeDViewerSection() {
   const [genProgress, setGenProgress] = useState(0);
   const [genModelUrl, setGenModelUrl] = useState<string | null>(null);
   const [genError, setGenError] = useState('');
+  const [savedModels, setSavedModels] = useState<SavedModel[]>([]);
+  const [savedLoading, setSavedLoading] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
+  const [saveError, setSaveError] = useState('');
+  const [genTaskId, setGenTaskId] = useState<string | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const [isLoading, setIsLoading] = useState(true);
@@ -171,8 +193,40 @@ export default function ThreeDViewerSection() {
     setGenError('');
   }, [genPreview]);
 
+  const loadSavedModels = useCallback(async () => {
+    if (!isAuthenticated) {
+      setSavedModels([]);
+      return;
+    }
+    setSavedLoading(true);
+    try {
+      // Backfill any GLBs that exist on disk but lack a DB row (e.g. saved
+      // before earlier FK fixes). Idempotent and cheap; ignore failures.
+      try {
+        await api.post('/assets/sync-models');
+      } catch {
+        // ignore — we'll still render whatever the list endpoint returns
+      }
+      const res = await api.get('/assets/my-generated-models');
+      setSavedModels(res.data?.data || []);
+    } catch {
+      setSavedModels([]);
+    } finally {
+      setSavedLoading(false);
+    }
+  }, [isAuthenticated]);
+
+  const loadSavedModel = useCallback((m: SavedModel) => {
+    if (pollRef.current) clearInterval(pollRef.current);
+    setGenError('');
+    setGenProgress(100);
+    setGenStatus('done');
+    setGenModelUrl(localUrl(m.url));
+  }, []);
+
   const startGeneration = useCallback(async () => {
     if (!genFile) return;
+    if (pollRef.current) clearInterval(pollRef.current);
     setGenStatus('uploading');
     setGenProgress(0);
     setGenError('');
@@ -186,11 +240,11 @@ export default function ThreeDViewerSection() {
       });
 
       const taskId = res.data.data.task_id;
+      setGenTaskId(taskId);
       setGenStatus('generating');
       setGenProgress(5);
 
-      // Poll for completion
-      pollRef.current = setInterval(async () => {
+      const tick = async () => {
         try {
           const statusRes = await api.get(`/assets/generate-3d/${taskId}`);
           const task = statusRes.data.data;
@@ -199,23 +253,48 @@ export default function ThreeDViewerSection() {
 
           if (task.status === 'SUCCEEDED') {
             if (pollRef.current) clearInterval(pollRef.current);
-            setGenModelUrl(task.model_urls?.glb || null);
+            const meshyUrl: string | null = task.model_urls?.glb || null;
+            const apiBase = (api.defaults.baseURL || '').replace(/\/$/, '');
+            const proxied = meshyUrl
+              ? `${apiBase}/assets/proxy-model?url=${encodeURIComponent(meshyUrl)}`
+              : null;
+            setGenModelUrl(proxied);
             setGenStatus('done');
             setGenProgress(100);
-          } else if (task.status === 'FAILED' || task.status === 'EXPIRED') {
+
+            // Persist locally so the model survives Meshy URL expiry / refresh
+            setSaveStatus('saving');
+            setSaveError('');
+            try {
+              const saveRes = await api.post('/assets/save-model', {
+                task_id: taskId,
+                name: genFile?.name || '',
+              });
+              const savedUrl: string | undefined = saveRes.data?.data?.url;
+              if (savedUrl) setGenModelUrl(localUrl(savedUrl));
+              setSaveStatus('saved');
+              loadSavedModels();
+            } catch (err) {
+              setSaveStatus('error');
+              setSaveError(err instanceof Error ? err.message : 'Save failed');
+            }
+          } else if (task.status === 'FAILED' || task.status === 'CANCELED') {
             if (pollRef.current) clearInterval(pollRef.current);
             setGenStatus('error');
-            setGenError('3D generation failed. Try a different image.');
+            setGenError(task.error || `3D generation ${task.status.toLowerCase()}. Try a different image.`);
           }
-        } catch {
+        } catch (err) {
           if (pollRef.current) clearInterval(pollRef.current);
           setGenStatus('error');
-          setGenError('Failed to check generation status.');
+          setGenError(err instanceof Error ? err.message : 'Failed to check generation status.');
         }
-      }, 5000); // Poll every 5 seconds
-    } catch {
+      };
+
+      void tick();
+      pollRef.current = setInterval(tick, 3000);
+    } catch (err) {
       setGenStatus('error');
-      setGenError('Failed to start 3D generation. Check your Meshy API key.');
+      setGenError(err instanceof Error ? err.message : 'Failed to start 3D generation.');
     }
   }, [genFile]);
 
@@ -228,7 +307,29 @@ export default function ThreeDViewerSection() {
     setGenProgress(0);
     setGenModelUrl(null);
     setGenError('');
+    setSaveStatus('idle');
+    setSaveError('');
+    setGenTaskId(null);
   }, [genPreview]);
+
+  const retrySave = useCallback(async () => {
+    if (!genTaskId) return;
+    setSaveStatus('saving');
+    setSaveError('');
+    try {
+      const saveRes = await api.post('/assets/save-model', {
+        task_id: genTaskId,
+        name: genFile?.name || '',
+      });
+      const savedUrl: string | undefined = saveRes.data?.data?.url;
+      if (savedUrl) setGenModelUrl(localUrl(savedUrl));
+      setSaveStatus('saved');
+      loadSavedModels();
+    } catch (err) {
+      setSaveStatus('error');
+      setSaveError(err instanceof Error ? err.message : 'Save failed');
+    }
+  }, [genTaskId, genFile, loadSavedModels]);
 
   // Cleanup polling on unmount
   useEffect(() => {
@@ -236,6 +337,13 @@ export default function ThreeDViewerSection() {
       if (pollRef.current) clearInterval(pollRef.current);
     };
   }, []);
+
+  // Load saved generated models when the user enters the Generate tab
+  useEffect(() => {
+    if (mode === 'generate') {
+      loadSavedModels();
+    }
+  }, [mode, loadSavedModels]);
 
   return (
     <SectionWrapper>
@@ -531,9 +639,16 @@ export default function ThreeDViewerSection() {
                   </div>
 
                   {genStatus === 'idle' && (
-                    <Button variant="solid" size="sm" onClick={startGeneration} className="w-full">
-                      Generate 3D
-                    </Button>
+                    isAuthenticated ? (
+                      <Button variant="solid" size="sm" onClick={startGeneration} className="w-full">
+                        Generate 3D
+                      </Button>
+                    ) : (
+                      <p className="font-mono text-[10px] text-white/45 text-center leading-relaxed">
+                        <Link to="/login" className="text-white/80 underline-offset-2 hover:underline">Sign in</Link>
+                        {' '}to generate.
+                      </p>
+                    )
                   )}
                   {(genStatus === 'generating' || genStatus === 'uploading') && (
                     <ProgressBar value={genProgress} />
@@ -541,8 +656,77 @@ export default function ThreeDViewerSection() {
                   {(genStatus === 'done' || genStatus === 'error') && (
                     <Button variant="ghost" size="sm" onClick={resetGeneration} className="w-full">Reset</Button>
                   )}
+
+                  {genStatus === 'done' && saveStatus !== 'idle' && (
+                    <div className="flex flex-col gap-2">
+                      <div
+                        className={`font-mono text-[10px] flex items-center gap-2 ${
+                          saveStatus === 'saved' ? 'text-emerald-400/80'
+                          : saveStatus === 'error' ? 'text-red-400/90'
+                          : 'text-white/45'
+                        }`}
+                      >
+                        {saveStatus === 'saving' && <><Spinner size="sm" /> Saving to library…</>}
+                        {saveStatus === 'saved' && <>✓ Saved to your library</>}
+                        {saveStatus === 'error' && <>✕ {saveError || 'Save failed'}</>}
+                      </div>
+                      {saveStatus === 'error' && genTaskId && (
+                        <Button variant="outline" size="sm" onClick={retrySave} className="w-full">
+                          Retry save
+                        </Button>
+                      )}
+                    </div>
+                  )}
                 </>
               )}
+
+              <div className="h-px bg-white/[0.06]" />
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-white/40">Saved models</p>
+                  <button
+                    type="button"
+                    onClick={loadSavedModels}
+                    className="font-mono text-[10px] uppercase tracking-wider text-white/30 hover:text-white/60 transition-colors"
+                    aria-label="Refresh saved models"
+                  >
+                    {savedLoading ? '…' : '↻'}
+                  </button>
+                </div>
+                {!isAuthenticated ? (
+                  <p className="font-mono text-[10px] text-white/40 leading-relaxed">
+                    <Link to="/login" className="text-white/80 underline-offset-2 hover:underline">Sign in</Link>
+                    {' '}to view and save your generated models.
+                  </p>
+                ) : savedModels.length === 0 ? (
+                  <p className="font-mono text-[10px] text-white/30">
+                    {savedLoading ? 'Loading…' : 'None yet. Generated models save here automatically.'}
+                  </p>
+                ) : (
+                  <div className="flex flex-col gap-2 max-h-72 overflow-y-auto pr-1">
+                    {savedModels.map((m) => {
+                      const active = genModelUrl === localUrl(m.url);
+                      return (
+                        <button
+                          key={m._id}
+                          type="button"
+                          onClick={() => loadSavedModel(m)}
+                          className={`px-3 py-2 rounded-lg border text-left text-xs transition-all duration-200 ${
+                            active
+                              ? 'border-white bg-white/[0.06] text-white'
+                              : 'border-white/[0.06] text-white/55 hover:border-white/[0.12] hover:bg-white/[0.04] hover:text-white'
+                          }`}
+                        >
+                          <p className="font-display font-bold truncate">{m.display_name}</p>
+                          <p className="font-mono text-[10px] text-white/35 mt-0.5">
+                            {new Date(m.created_at).toLocaleString()}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </>
           )}
         </div>

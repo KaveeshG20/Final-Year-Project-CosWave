@@ -11,5 +11,13 @@ router.get('/', assetController.getAll);
 router.post('/generate-3d', verifyToken, upload.single('file'), assetController.generate3D);
 router.get('/generate-3d/:taskId', verifyToken, assetController.generate3DStatus);
 
+// Persist a generated GLB locally before Meshy's signed URL expires
+router.post('/save-model', verifyToken, assetController.saveGeneratedModel);
+router.get('/my-generated-models', verifyToken, assetController.getMyGeneratedModels);
+router.post('/sync-models', verifyToken, assetController.syncOrphanModels);
+
+// Proxy GLB binary from Meshy CDN (bypasses CORS)
+router.get('/proxy-model', assetController.proxyModel);
+
 module.exports = router;
 

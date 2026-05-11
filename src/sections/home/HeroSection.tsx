@@ -74,7 +74,6 @@ export default function HeroSection() {
                 >
                   Explore Creators
                 </Link>
-                
               </div>
             </div>
 

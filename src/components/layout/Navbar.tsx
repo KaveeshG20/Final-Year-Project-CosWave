@@ -18,8 +18,6 @@ const publicLinks = [
   { to: '/events', label: 'Events' },
   { to: '/studio', label: 'Studio' },
   { to: '/studio/3d', label: '3D' },
-  
-
 ];
 
 const authLinks = [

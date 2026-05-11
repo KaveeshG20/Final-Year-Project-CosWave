@@ -3,7 +3,7 @@
  * Free tier: 200 credits/month at https://www.meshy.ai
  */
 
-const MESHY_URL = 'https://api.meshy.ai/openapi/v2';
+const MESHY_URL = 'https://api.meshy.ai/openapi/v1';
 
 function getKey() {
   const key = process.env.MESHY_API_KEY;
@@ -22,9 +22,14 @@ async function createImageTo3DTask(imageBase64, mimeType) {
     },
     body: JSON.stringify({
       image_url: dataUri,
-      enable_pbr: true,
+      // Speed-tuned: triangle (no quad remesh), no PBR maps, skip pre-processing.
+      // Base color texture is kept (should_texture defaults to true).
+      topology: 'triangle',
+      enable_pbr: false,
+      image_enhancement: false,
       should_remesh: true,
-      topology: 'quad',
+      target_polycount: 20000,
+      target_formats: ['glb'],
     }),
   });
 
